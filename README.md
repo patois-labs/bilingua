@@ -10,7 +10,8 @@ It is bytes in, bytes out. The parsing crates use no file system, network, threa
 code runs on a server, in a desktop app, from the command line, inside Python and (it compiles for WebAssembly) in
 the browser. It does not depend on any editor, service or machine translation engine.
 
-Status: 0.9, the first public release. The API is close to what 1.0 will be; see [Versions](#versions).
+Status: 0.10.0, released 19 November 2026 (the first public release was 0.9.1). The API is close to what 1.0 will be;
+see [Versions](#versions) and [CHANGELOG.md](CHANGELOG.md).
 Licensed under Apache 2.0.
 
 ## Formats
@@ -193,7 +194,11 @@ bilingua segment notes.txt --source en
 bilingua wordcount strings.json
 bilingua pseudo page.md -o page.pseudo.md
 bilingua options                                                     # every format option key
+bilingua formats                                                     # every format and its extensions
 ```
+
+The command line uses the `large` limit profile by default (see [Safety model](#safety-model)); pass
+`--limits hosted` for files from strangers.
 
 See [bilingua-cli/README.md](bilingua-cli/README.md).
 
@@ -225,7 +230,11 @@ Bilingua is built to open files from people you do not know.
 - **Limits.** Every input is checked against limits before and while it is parsed: file size (100 MB), units
   (50 000), characters in one unit (100 000), lines, XML depth (256) and element count, zip entry count (10 000),
   unpacked size (256 MB) and expansion ratio (200 times), and per-format caps such as spreadsheet cells and rows.
-  Each one can be changed through `Limits` in `ExtractOptions` (or `limits=` in Python).
+  Each one can be changed through `Limits` in `ExtractOptions` (or `limits=` in Python). Three profiles set them
+  all at once: `hosted` (`Limits::new()`, the numbers above, for uploads from strangers), `large`
+  (`Limits::large()`: up to a 4 GB input and 20 million units, for big files on a person's own machine; the CLI
+  default) and `unbounded` (`Limits::unbounded()`, trusted files only). `Limits::profile(name)` reads a profile by
+  name, and Python takes the name as `limits="large"`.
 - **Refusals, not guesses.** A file over a limit, or one that uses a known attack, is refused with a typed error
   (`Error::Limit` with a `LimitKind` a program can branch on, and a short message safe to show to whoever uploaded
   the file). XML that declares an entity (internal or external, so the billion laughs and XXE families) is refused
@@ -281,8 +290,9 @@ files stay in the source repository and are not part of the published packages.
 
 ## Versions
 
-All crates share one version number and are released together. 0.9 is the first public release: expect a few
-breaking changes before 1.0, each listed in [CHANGELOG.md](CHANGELOG.md). Public model types are
+All crates share one version number and are released together. 0.9.1 was the first public release and 0.10.0 the
+current one: expect a few breaking changes before 1.0, each listed in [CHANGELOG.md](CHANGELOG.md), with upgrade
+notes in [MIGRATION.md](MIGRATION.md). Public model types are
 `#[non_exhaustive]` and built with constructors, so most additions after 1.0 will not break callers. Items marked
 `#[doc(hidden)]` are not covered by semver. The minimum supported Rust version is 1.88.
 
@@ -295,6 +305,20 @@ tools/check-portable.sh        # the parsing crates build for wasm32-unknown-unk
 
 `bilingua-py` builds with [maturin](https://www.maturin.rs/) (see its README). `oracle/` holds the comparison
 harness; it is a test aid, never a dependency, and is not published.
+
+## Known limits
+
+- PDF is extract only: Bilingua reads the text layer and refuses to write a translated PDF. It does no OCR, and
+  password-protected PDFs are not supported.
+- Published Python wheels cover Linux x86_64 (manylinux, glibc 2.28 or newer) and Windows x64. Elsewhere pip builds
+  from the source distribution, which needs Rust 1.88 or later.
+- `preview`, `render_segment` and `resegment` are not exposed in Python yet.
+- The command line writes XLIFF 2.1 only and needs its sidecar file to merge.
+- Bundled SRX rules cover 11 languages (English, Spanish, French, Italian, German, Dutch, Portuguese, Japanese,
+  Chinese, Korean, Arabic); other languages use ICU sentence breaking.
+- Packages written by Bilingua have not yet been opened in Trados Studio or memoQ to confirm them.
+- Text inside Office charts and embedded objects is not extracted yet.
+- The parsing crates compile for WebAssembly, but a packaged web build is not published.
 
 ## Licence
 
