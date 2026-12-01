@@ -1,7 +1,7 @@
 # bilingua (Python)
 
 Python bindings for [Bilingua](https://github.com/patois-labs/bilingua), the file parsers for translation: open a
-source file in any of 88 formats (Word, Excel, PowerPoint, PO, XLIFF, subtitles, software strings and more), get its
+source file in any of 96 formats (Word, Excel, PowerPoint, PO, XLIFF, subtitles, software strings and more), get its
 translatable text as segments with the formatting kept as inline tags, set the translations, and get the file back
 in its original format. Bytes in, bytes out: it never touches the file system.
 
@@ -26,10 +26,12 @@ open("messages.es.po", "wb").write(bilingua.merge(doc))
 ## API
 
 - `formats() -> list[dict]`: `{"id", "extensions", "bilingual"}` per format. `bilingual` is true for formats that
-  carry source and target (PO).
-- `detect(name: str, data: bytes) -> str | None`: the format id, or `None` when no parser accepts the file.
+  carry source and target (PO, XLIFF, Trados, memoQ, Phrase and other CAT files).
+- `detect(name: str, data: bytes, *, limits=None) -> str | None`: the format id, or `None` when no parser accepts the
+  file.
 - `extract(name, data, *, source_lang=None, target_lang=None, granularity="paragraph") -> dict`: the Document as
-  dicts and lists, the same shape as its JSON. `granularity` is `sentence`, `paragraph` or `document`.
+  dicts and lists, the same shape as its JSON. `granularity` is `sentence`, `paragraph` or `document`; the Python
+  default is `paragraph`.
 - `merge(document: dict, *, output_encoding="keep", stamp_target_always=False) -> bytes`: writes the (possibly
   translated) Document back in its original format. Set a segment's `target` to a list of inlines (`{"text": ".."}`
   or `{"tag": {...}}`); an empty target keeps the source, unless the segment has `"empty_target": true` (translated
@@ -49,8 +51,9 @@ open("messages.es.po", "wb").write(bilingua.merge(doc))
 - `extract(..., format_options=None)`: a dict of `"<format>.<name>"` options to str, bool or int values, e.g.
   `{"ftl.translate_terms": True, "csv.columns": "source=1, target.de=2"}`. A key no format declares, or a value of the
   wrong kind, raises `invalid_argument`.
-- `extract(..., limits=None)`: a dict of limit names to override (see `bilingua-model/README.md`); the rest keep the
-  defaults. The Document has a `warnings` list (e.g. `text_encoding`) when a file was read but looks garbled.
+- `extract(..., limits=None)`: a profile name (`"hosted"`, the default; `"large"` for big files on your own machine;
+  `"unbounded"` for trusted files only) or a dict of limit names to override (see `bilingua-model/README.md`); the
+  rest keep the defaults. The Document has a `warnings` list (e.g. `text_encoding`) when a file was read but looks garbled.
 - `extract(..., locos_units=True) -> (dict, list)`: the Document and `locos_units(document)` in one call.
 - `extract_handle(name, data, **same keywords as extract) -> DocumentHandle`: the Document kept on the Rust side, for
   callers that do not need the dicts (the Localization OS adapter). Its methods give what the functions give for the

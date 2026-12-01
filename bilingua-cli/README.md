@@ -8,6 +8,8 @@ bilingua merge page.xlf -o page.es.md
 bilingua segment notes.txt --source en
 bilingua wordcount strings.json
 bilingua pseudo page.md -o page.pseudo.md
+bilingua options
+bilingua formats
 ```
 
 | Command | What it does |
@@ -17,8 +19,14 @@ bilingua pseudo page.md -o page.pseudo.md
 | `segment <file> [--json]` | Prints `segment id`, a tab, and the source text (tags as `{display}`) |
 | `wordcount <file>` | Words per unit and a total (locked units are listed but not totalled) |
 | `pseudo <file> [-o out]` | Pseudo-translation: accented letters, 30 percent longer, in `[ ]`, tags and placeholders kept |
+| `options` | Every per-format option key |
+| `formats` | Every format and its extensions |
 
 Formats: every format the `bilingua` facade registers (see the workspace README). The source language (default `en`) picks the sentence rules.
+
+Limits: `--limits large|hosted|unbounded` picks a profile (`large` is the default here, for files on your own
+machine; use `hosted` for files from strangers), and `--max-units N`, `--max-input-mb N` and `--max-cells N`
+change single limits on top of it.
 
 ## XLIFF
 
